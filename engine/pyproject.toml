@@ -1,0 +1,33 @@
+[project]
+name = "limite-kernel"
+version = "0.1.0"
+description = "limite's engine: meshes a part with gmsh, solves it with CalculiX and draws the result"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    # The `gmsh` program, from its wheel. It runs as a program of its own: nothing here imports it.
+    "gmsh==4.15.2",
+    "numpy>=2",
+    # Its KD tree, for how deep in the part each element lies.
+    "scipy>=1.13",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/limite_kernel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["fixtures"]
+markers = [
+    "gmsh: runs the real gmsh (skipped when it does not start)",
+    "ccx: runs the real CalculiX (skipped when it is not found)",
+]

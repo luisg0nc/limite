@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "materials": [
+    {
+      "name": "PLA",
+      "aliases": ["polylactic acid"],
+      "kind": "plastic",
+      "e_mpa": 3500,
+      "poisson": 0.35,
+      "density": 1.24e-9,
+      "limit_mpa": 50,
+      "limit_is": "tensile",
+      "layers": { "e_z_mpa": 3065, "pull_z_mpa": 40.5, "shear_z_mpa": 23.3 },
+      "source": "Typical values of a moulding resin, not of a print. E (tensile modulus, ISO 527-1), tensile strength (ISO 527-1; the sheet gives no yield) and density: Corbion, Product Data, Luminy L130, rev. 4/K002, printed 22 Dec 2016, https://plasticker.de/docs/recybase/33920_1734679599.pdf . Poisson's ratio assumed, not measured for this material: the default of Ticona, Designing With Plastic: The Fundamentals (TDM-1, 2009), p. 22, https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (Young's modulus (Z)) and tensile strength (Tensile strength (Z)), ISO 527: Polymaker, Technical Data Sheet, PolyLite PLA, V5.4, https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_PLA_TDS_EN_V5.4.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "PETG",
+      "aliases": ["PET-G"],
+      "kind": "plastic",
+      "e_mpa": 2100,
+      "poisson": 0.35,
+      "density": 1.27e-9,
+      "limit_mpa": 50,
+      "limit_is": "yield",
+      "layers": { "e_z_mpa": 1087, "pull_z_mpa": 13.4, "shear_z_mpa": 7.7 },
+      "source": "Typical values of a moulding resin, not of a print. E (tensile modulus, ISO 527), yield stress (ISO 527) and density (ISO 1183): Eastman, Technical Data Sheet, Eastar Copolyester 6763, injection moulded, ISO method, dated 16 Jan 2020, https://plasticker.de/docs/recybase/43561_1720088124.pdf . Poisson's ratio assumed, not measured for this material: the default of Ticona, Designing With Plastic: The Fundamentals (TDM-1, 2009), p. 22, https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (Young's modulus (Z)) and tensile strength (Tensile strength (Z)), ISO 527: Polymaker, Technical Data Sheet, PolyLite PETG, V5.1, https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_PETG_TDS_V5.2.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "ABS",
+      "aliases": [],
+      "kind": "plastic",
+      "e_mpa": 2300,
+      "poisson": 0.35,
+      "density": 1.04e-9,
+      "limit_mpa": 44,
+      "limit_is": "yield",
+      "layers": { "e_z_mpa": 2081, "pull_z_mpa": 29.7, "shear_z_mpa": 17.1 },
+      "source": "Typical values of a moulding resin, not of a print. E (tensile modulus, ISO 527), yield stress (ISO 527) and density (ISO 1183): INEOS Styrolution, Terluran GP-35, revised 1 Aug 2022, https://plasticker.de/docs/recybase/40629_1772783736.pdf . Poisson's ratio of ABS in general: Professional Plastics, Mechanical Properties of Plastic Materials, https://www.professionalplastics.com/professionalplastics/content/downloads/MechanicalPropertiesofPlastics.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (Young's modulus (Z)) and tensile strength (Tensile strength (Z)), ISO 527: Polymaker, Technical Data Sheet, PolyLite ABS, V5.5, https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_ABS_TDS_EN_V5.4.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "ASA",
+      "aliases": [],
+      "kind": "plastic",
+      "e_mpa": 2600,
+      "poisson": 0.35,
+      "density": 1.07e-9,
+      "limit_mpa": 56,
+      "limit_is": "yield",
+      "layers": { "e_z_mpa": 1965, "pull_z_mpa": 32, "shear_z_mpa": 18.4 },
+      "source": "Typical values of a moulding resin, not of a print. E (tensile modulus, ISO 527), yield stress (ISO 527) and density (ISO 1183): INEOS Styrolution, Luran S 757R, revised 12 Dec 2018, https://plasticker.de/docs/recybase/35956_1735808178.pdf . Poisson's ratio assumed, not measured for this material: the default of Ticona, Designing With Plastic: The Fundamentals (TDM-1, 2009), p. 22, https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (Young's modulus (Z)) and tensile strength (Tensile strength (Z)), ISO 527: Polymaker, Technical Data Sheet, PolyLite ASA, V6.0, 2 Dec 2025, https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_ASA_TDS_EN_V5.4.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "PA12",
+      "aliases": ["nylon 12", "polyamide 12"],
+      "kind": "plastic",
+      "e_mpa": 1440,
+      "poisson": 0.35,
+      "density": 1.01e-9,
+      "limit_mpa": 43,
+      "limit_is": "yield",
+      "layers": { "e_z_mpa": 1250, "pull_z_mpa": 41.2, "shear_z_mpa": 23.7 },
+      "source": "Typical values of an unfilled extrusion resin, not of a print, after it has taken up moisture (conditioned; dry it is 1500 and 50 MPa). E (tensile modulus, ISO 527), yield stress and density (ISO 1183-1): Arkema, Technical Data Sheet, Rilsamid AESNO TL, HPP 2026-11-07, https://hpp.arkema.com/assets/arkema/TDS_RILSAMID%C2%AE%20AESNO%20TL_en_WW.pdf . Poisson's ratio assumed, not measured for this material: the default of Ticona, Designing With Plastic: The Fundamentals (TDM-1, 2009), p. 22, https://res.cloudinary.com/engineering-com/image/upload/v1639229518/tips/Designing_With_Plastics_-_Ticona_Brochure_vghwzt.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (modulus, elastic) and tensile strength (strength at break), ZX (upright) orientation, ASTM D638: Stratasys, FDM Nylon 12 Data Sheet, Table 4, https://www.stratasys.com/siteassets/materials/materials-catalog/fdm-materials/nylon-12/mds_fdm_nylon-12_0921a.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "PC",
+      "aliases": ["polycarbonate"],
+      "kind": "plastic",
+      "e_mpa": 2400,
+      "poisson": 0.37,
+      "density": 1.2e-9,
+      "limit_mpa": 65,
+      "limit_is": "yield",
+      "layers": { "e_z_mpa": 2371, "pull_z_mpa": 52.8, "shear_z_mpa": 30.4 },
+      "source": "Typical values of a moulding resin, not of a print. E (tensile modulus, ISO 527), yield stress (ISO 527) and density (ISO 1183-1): Covestro, ISO Datasheet, Makrolon 2405, edition 1 Sep 2015, https://www.okw.ch/it/PC/RW_Makrolon_2405_en.pdf . Poisson's ratio of PC in general: Professional Plastics, Mechanical Properties of Plastic Materials, https://www.professionalplastics.com/professionalplastics/content/downloads/MechanicalPropertiesofPlastics.pdf Across the layers (layers), from specimens printed solid with one maker's filament and settings:E (Young's modulus (Z)) and tensile strength (Tensile strength (Z)), ISO 527: Polymaker, Technical Data Sheet, PolyLite PC, V5.4, https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_PC_TDS_EN_V5.4.pdf . Shear between layers assumed, not measured: no sheet read gives it, so it is the tensile strength across the layers over the square root of 3 (von Mises), rounded down."
+    },
+    {
+      "name": "aluminium 6061-T6",
+      "aliases": ["aluminum 6061-T6", "6061-T6", "EN AW-6061-T6"],
+      "kind": "metal",
+      "e_mpa": 70000,
+      "poisson": 0.3,
+      "density": 2.7e-9,
+      "limit_mpa": 240,
+      "limit_is": "yield",
+      "source": "Characteristic values, not typical ones. E (modulus of elasticity), Poisson's ratio and density: EN 1999-1-1:2007+A1:2009, 3.2.5. 0.2 % proof strength, given as yield: its Tables 3.2a and 3.2b, sheet, plate and extrusions in T6 (check the table for your form and thickness). Read at https://www.phd.eng.br/wp-content/uploads/2014/11/en.1999.1.1.2007.pdf"
+    },
+    {
+      "name": "aluminium 6082-T6",
+      "aliases": ["aluminum 6082-T6", "6082-T6", "EN AW-6082-T6"],
+      "kind": "metal",
+      "e_mpa": 70000,
+      "poisson": 0.3,
+      "density": 2.7e-9,
+      "limit_mpa": 240,
+      "limit_is": "yield",
+      "source": "Characteristic values, not typical ones. E (modulus of elasticity), Poisson's ratio and density: EN 1999-1-1:2007+A1:2009, 3.2.5. 0.2 % proof strength, given as yield: the lowest read in its Tables 3.2a and 3.2b (plate over 12.5 mm up to 100 mm; thinner stock and most extrusions are 250 to 260 MPa). Read at https://www.phd.eng.br/wp-content/uploads/2014/11/en.1999.1.1.2007.pdf"
+    },
+    {
+      "name": "steel S235",
+      "aliases": ["S235", "S235JR"],
+      "kind": "metal",
+      "e_mpa": 210000,
+      "poisson": 0.3,
+      "density": 7.85e-9,
+      "limit_mpa": 235,
+      "limit_is": "yield",
+      "source": "Nominal values. E and Poisson's ratio: EN 1993-1-1:2005, 3.2.6. The yield strength up to 40 mm thick: its Table 3.1 (EN 10025-2 itself lowers it above 16 mm). Read at https://www.phd.eng.br/wp-content/uploads/2015/12/en.1993.1.1.2005.pdf . density, citing EN 1991-1-1 Table A.4 (read second hand): https://cdn.eurocodeapplied.com/design/en1993/steel-design-properties"
+    },
+    {
+      "name": "steel S355",
+      "aliases": ["S355", "S355JR", "S355J2"],
+      "kind": "metal",
+      "e_mpa": 210000,
+      "poisson": 0.3,
+      "density": 7.85e-9,
+      "limit_mpa": 355,
+      "limit_is": "yield",
+      "source": "Nominal values. E and Poisson's ratio: EN 1993-1-1:2005, 3.2.6. The yield strength up to 40 mm thick: its Table 3.1 (EN 10025-2 itself lowers it above 16 mm). Read at https://www.phd.eng.br/wp-content/uploads/2015/12/en.1993.1.1.2005.pdf . density, citing EN 1991-1-1 Table A.4 (read second hand): https://cdn.eurocodeapplied.com/design/en1993/steel-design-properties"
+    },
+    {
+      "name": "stainless 304",
+      "aliases": ["stainless steel 304", "AISI 304", "SS304", "1.4301"],
+      "kind": "metal",
+      "e_mpa": 200000,
+      "poisson": 0.3,
+      "density": 7.9e-9,
+      "limit_mpa": 190,
+      "limit_is": "yield",
+      "source": "Nominal values, annealed, grade 1.4301. E and Poisson's ratio: SCI P413, Design Manual for Structural Stainless Steel, 4th ed., 2.3.1; density: its Table 2.7. 0.2 % proof strength, given as yield: the lowest of the product forms in its Table 2.2, to EN 10088 (bars and sections; strip and plate are 210 to 230 MPa). https://www.cedinox.es/export/sites/cedinox/.galleries/publicaciones-tecnicas/Design-manual-for-structural-stainless-steel-4ed-English.pdf"
+    },
+    {
+      "name": "stainless 316",
+      "aliases": ["stainless steel 316", "AISI 316", "SS316", "1.4401"],
+      "kind": "metal",
+      "e_mpa": 200000,
+      "poisson": 0.3,
+      "density": 8.0e-9,
+      "limit_mpa": 200,
+      "limit_is": "yield",
+      "source": "Nominal values, annealed, grade 1.4401. E and Poisson's ratio: SCI P413, Design Manual for Structural Stainless Steel, 4th ed., 2.3.1; density: its Table 2.7. 0.2 % proof strength, given as yield: the lowest of the product forms in its Table 2.2, to EN 10088 (bars and sections; strip and plate are 220 to 240 MPa). https://www.cedinox.es/export/sites/cedinox/.galleries/publicaciones-tecnicas/Design-manual-for-structural-stainless-steel-4ed-English.pdf"
+    }
+  ]
+}
