@@ -1,29 +1,125 @@
-# limite
+<p align="center">
+  <img src="icons/limite.svg" alt="The limite logo: a beam held at a wall and bent by a load" width="96" height="96">
+</p>
+
+<h1 align="center">limite</h1>
+
+<p align="center">
+  Strength checks of torno parts, run on your computer.<br>
+  You say what holds the part and what pushes on it. The agent writes the study. CalculiX solves it.
+</p>
+
+<p align="center">
+  <a href="https://github.com/luisg0nc/limite/actions/workflows/ci.yml"><img src="https://github.com/luisg0nc/limite/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache-2.0 licence"></a>
+</p>
+
+<p align="center">
+  A toolkit for <a href="https://github.com/luisg0nc/molda">MOLDA</a> ·
+  <a href="https://molda.luisg.me/limite/">limite in the MOLDA manual</a>
+</p>
+
+<p align="center">
+  <a href="#why-limite">Why</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/luisg0nc/limite/main/docs/images/hero-dark.png">
+    <img src="https://raw.githubusercontent.com/luisg0nc/limite/main/docs/images/hero.png" alt="The study of a clamp arm in a MOLDA demo project: the arm coloured by stress, a yellow arrow for the load on its end and a see-through copy that shows how it bends" width="700">
+  </picture>
+</p>
+
+> [!NOTE]
+> limite is new as a toolkit for MOLDA, which runs on x86-64 Linux. Expect rough edges, and please
+> [open an issue](https://github.com/luisg0nc/limite/issues) when you find one.
+
+## Why limite
 
 limite is a toolkit for [MOLDA](https://molda.luisg.me), a Linux desktop workbench where an AI coding agent builds
-things. limite checks whether a part made with torno is strong enough. A study says what holds the part, what pushes on
-it and the safety factor it needs. limite meshes the part with gmsh, solves it with CalculiX on your computer, colours
-the part by stress and shows how it bends. A study is built again after each good build of its part.
+things. limite checks whether a part made with [torno](https://github.com/luisg0nc/torno) is strong enough. A study says
+what holds the part, what pushes on it and the safety factor it needs.
 
-## What it needs
+A result is only about the loads, fixed faces and material you gave it. limite does not look at other loads, impact,
+repeated loading, heat, creep or the screws that hold the part. For a printed part the result is an estimate.
 
+## Features
+
+- **Solved on your computer.** limite meshes the part with [gmsh](https://gmsh.info/) and solves it with
+  [CalculiX](http://www.calculix.de/).
+- **Seen on the part.** The part is coloured by stress and drawn as it bends, with markers at the largest stress and
+  deflection.
+- **A factor and what sets it.** The study holds when its factor, the limit divided by the stress that governs, is at
+  least your safety factor.
+- **Point at the faces.** Click a face, or pin a note to it, to show the agent what is held and what is loaded.
+- **Kept up to date.** A study is built again after each good build of its part, and requirements on it run again too.
+- **Printed parts and metals.** There are numbers for PLA, PETG, ABS, ASA, PA12, PC, two aluminium alloys, two
+  structural steels and two stainless steels. A printed part is solved with the way it lies on the bed, its walls and
+  its infill.
+
+## Getting started
+
+### Requirements
+
+- MOLDA, on x86-64 Linux, with [Claude Code](https://code.claude.com/docs) installed and signed in.
 - The torno toolkit.
 - CalculiX 2.20 or later, as `ccx` or `ccx_2.*` on your `PATH`. Install it yourself. On Debian, Ubuntu and Fedora the
   package is `calculix-ccx`.
 - [uv](https://docs.astral.sh/uv/), which makes the Python environment for limite's engine. The MOLDA package comes
-  with uv. If you run MOLDA from source, install uv yourself. The first time, press "Make it now" in MOLDA's Toolkits
-  room. That downloads gmsh among other things (its package is about 100 MB), so you need to be online. gmsh also needs
-  a few system libraries, `libGLU.so.1` among them.
+  with uv. If you run MOLDA from source, install uv yourself. The engine needs Python 3.12 or later, which uv downloads
+  if you have none.
+- To be online for the first setup. It downloads gmsh among other things (its package is about 100 MB).
+- A few system libraries for gmsh, `libGLU.so.1` among them.
 
-## Add it to MOLDA
+### Install
 
-The MOLDA package comes with limite. To add another version, open the Toolkits room with no project open and press
-"Add a toolkit". Then give it a release's `limite-<version>.tgz`, either as a file or as its `https` address. When
-MOLDA has two versions of limite, it runs the newer one that it can load.
+The [MOLDA package](https://github.com/luisg0nc/molda/releases/latest) comes with limite. To add another version, open
+the Toolkits room with no project open and press "Add a toolkit". Then give it a
+[release's](https://github.com/luisg0nc/limite/releases) `limite-<version>.tgz`, either as a file or as its `https`
+address. When MOLDA has two versions of limite, it runs the newer one that it can load.
 
 A toolkit is trusted code. It runs with your rights and MOLDA doesn't sandbox it.
 
-## Work on it
+### First setup
+
+Open the Toolkits room, make sure torno reads "Ready" and press "Make it now" under limite. If CalculiX is missing,
+install it and press "Check again". Then, in a project with a torno part that has a good build, ask in the chat:
+
+> Is the bracket strong enough to hold a 20 kg bag? It will be screwed to the wall by its back face, and the bag hangs
+> on the end of the arm. I'll print it in PETG.
+
+The [manual](https://molda.luisg.me/limite/) follows this study to its result, and says how far to trust one.
+
+## How it works
+
+A study is a folder of a MOLDA project with a `study.json`. The agent, Claude Code, writes it:
+
+```json
+{
+  "format": 1,
+  "part": "bracket",
+  "of_build": 12,
+  "fixed": [{ "name": "wall", "faces": ["bracket/body/F3"] }],
+  "loads": [{ "name": "bag", "force_n": [0, 0, -196], "faces": ["bracket/body/F7"] }],
+  "safety": 2
+}
+```
+
+Saving the file starts the build. limite's engine, a Python package in `engine/`, meshes the part, writes the problem
+for CalculiX, reads the answer and draws it. gmsh and CalculiX each run as a program of their own. A solve can take
+minutes, and you can keep chatting.
+
+## Contributing
+
+Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first.
+[CONTRIBUTING.md](https://github.com/luisg0nc/limite/blob/main/CONTRIBUTING.md) says how to send a change. Report a
+security problem in private, as [SECURITY.md](https://github.com/luisg0nc/limite/blob/main/SECURITY.md) says.
+
+### Work on it
 
 You need Node 22.12 or later and pnpm.
 
