@@ -46,7 +46,8 @@ needs: it finds `ccx` with no environment activated. If MOLDA was open meanwhile
 
 1. Open the Toolkits room. Make sure torno reads "Ready".
 2. On limite, press "Make it now".
-3. Check the gmsh and CalculiX lines. If CalculiX is missing, install it and press "Check again".
+3. Check the gmsh and CalculiX lines. If CalculiX is missing, install it and press "Check again". On a Mac, quit MOLDA
+   and open it again after the install.
 
 ## A worked study: a bracket that holds a bag
 
