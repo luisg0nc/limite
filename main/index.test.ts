@@ -27,7 +27,7 @@ describe('the manifest', () => {
     expect(manifest).toStrictEqual({
       id: 'limite',
       name: 'limite',
-      version: '1.0.0',
+      version: '1.1.0',
       sdk: '^1.0.0',
       description: 'Strength checks of torno parts, meshed with gmsh and solved with CalculiX on this computer',
       icon: { light: 'icons/limite.svg' },
