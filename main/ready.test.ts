@@ -119,7 +119,7 @@ describe('checkReady', () => {
     expect(ccx.fix).toBe(
       'CalculiX was not found on this computer. On a Mac, install micromamba (brew install micromamba) and run: ' +
         'micromamba create --yes --prefix ~/.local/share/calculix --channel conda-forge calculix=2.24 && ' +
-        'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then check again.'
+        'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then quit MOLDA and open it again.'
     )
   })
 

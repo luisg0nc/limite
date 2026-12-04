@@ -21,11 +21,12 @@ const NO_CCX =
   "CalculiX was not found on this computer. Install it with your distribution's package manager (calculix-ccx on Debian, " +
   'Ubuntu and Fedora), then check again.'
 // A Mac: Homebrew has no formula for CalculiX. The `ccx` of conda-forge's runs from a link, with nothing activated, and
-// MOLDA looks in the folder the link is in.
+// MOLDA looks in the folder the link is in. It reads its PATH once, as it starts, and adds that folder only if it is
+// there then: so MOLDA is opened again.
 const NO_CCX_MAC =
   'CalculiX was not found on this computer. On a Mac, install micromamba (brew install micromamba) and run: ' +
   'micromamba create --yes --prefix ~/.local/share/calculix --channel conda-forge calculix=2.24 && ' +
-  'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then check again.'
+  'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then quit MOLDA and open it again.'
 
 export interface ReadyDeps {
   /** Whether uv is there, as the app tells it (`host.engine.uv`). */
