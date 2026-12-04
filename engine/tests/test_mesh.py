@@ -1,12 +1,13 @@
 import os
 import stat
+import subprocess
 import sys
 import time
 
 import numpy as np
 import pytest
 
-from limite_kernel import mesh
+from limite_kernel import mesh, programs
 from limite_kernel.events import EngineError
 
 
@@ -82,6 +83,9 @@ def script(path, body: str):
 
 
 def alive(pid: int) -> bool:
+    if sys.platform == "darwin":  # No /proc there.
+        state = subprocess.run(["/bin/ps", "-o", "state=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        return bool(state) and not state.startswith("Z")
     try:
         with open(f"/proc/{pid}/stat") as told:
             # `Z` has ended and waits to be reaped; `X` is being reaped.
@@ -133,6 +137,41 @@ def test_a_program_past_its_limit_goes_with_what_it_started(tmp_path):
             break
         time.sleep(0.1)
     assert not living
+
+
+def a_mac(monkeypatch, ps) -> None:
+    """As on a Mac, which has no /proc, with `ps` standing for its own."""
+    monkeypatch.setattr(programs.sys, "platform", "darwin")
+    monkeypatch.setattr(programs, "PS", str(ps))
+
+
+def test_on_a_mac_ps_says_what_a_program_started(tmp_path, monkeypatch):
+    asked = tmp_path / "asked"
+    # Columns as macOS pads them. 101 is a child of 100, 102 of 101, and 200 of neither.
+    ps = script(
+        tmp_path / "ps",
+        f"import sys\nopen({str(asked)!r}, 'w').write(' '.join(sys.argv[1:]))\n"
+        "print('    1     0\\n  100     1\\n  102   101\\n  101   100\\n  200     1')\n",
+    )
+    a_mac(monkeypatch, ps)
+    assert sorted(programs._descendants(100)) == [101, 102]
+    assert asked.read_text() == "-A -o pid=,ppid="
+
+
+@pytest.mark.parametrize("body", [None, "import time\ntime.sleep(60)\n"], ids=["that is not there", "that hangs"])
+def test_on_a_mac_a_program_past_its_limit_is_ended_with_a_ps(tmp_path, monkeypatch, body):
+    ps = tmp_path / "ps"
+    if body is not None:
+        script(ps, body)
+    slow = script(tmp_path / "slow", "import os, time\nprint(os.getpid(), flush=True)\ntime.sleep(60)\n")
+    a_mac(monkeypatch, ps)
+    monkeypatch.setattr(programs, "PS_S", 0.5)
+    started = time.monotonic()
+    done = programs.run([str(slow)], cwd=tmp_path, limit_s=1.0, log=tmp_path / "slow.log")
+    assert done.timed_out
+    assert time.monotonic() - started < 15
+    monkeypatch.undo()
+    assert not alive(int(done.output.split()[0]))
 
 
 def test_gmsh_s_own_line_without_its_colours():

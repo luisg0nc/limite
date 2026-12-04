@@ -8,11 +8,15 @@ its limit is ended by walking what it started, and never by signalling a group.
 import os
 import signal
 import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 NICE = 10
+#: A Mac's own, by its path.
+PS = "/bin/ps"
+PS_S = 10
 
 
 @dataclass(frozen=True)
@@ -27,8 +31,8 @@ class Done:
         return self.code is None
 
 
-def _descendants(root: int) -> list[int]:
-    """What `root` started, and what those started, as `/proc` has it."""
+def _in_proc() -> dict[int, list[int]]:
+    """Each process's children, as `/proc` has them."""
     children: dict[int, list[int]] = {}
     for entry in os.scandir("/proc"):
         if not entry.name.isdigit():
@@ -39,6 +43,26 @@ def _descendants(root: int) -> list[int]:
             continue
         parent = int(told.rsplit(")", 1)[1].split()[1])
         children.setdefault(parent, []).append(int(entry.name))
+    return children
+
+
+def _of_ps() -> dict[int, list[int]]:
+    """Each process's children, as `ps` says them. None where it cannot be run or takes too long: what is past its limit
+    is ended all the same."""
+    try:
+        told = subprocess.run([PS, "-A", "-o", "pid=,ppid="], capture_output=True, text=True, timeout=PS_S).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    children: dict[int, list[int]] = {}
+    for line in told.splitlines():
+        pid, parent = line.split()
+        children.setdefault(int(parent), []).append(int(pid))
+    return children
+
+
+def _descendants(root: int) -> list[int]:
+    """What `root` started, and what those started, as `/proc` has it, or on a Mac, which has none, as `ps` does."""
+    children = _of_ps() if sys.platform == "darwin" else _in_proc()
     found = [root]
     for pid in found:
         found.extend(children.get(pid, []))
