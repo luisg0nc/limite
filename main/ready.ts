@@ -20,6 +20,12 @@ const AFTER_ENVIRONMENT = 'It is looked for once the Python environment is ready
 const NO_CCX =
   "CalculiX was not found on this computer. Install it with your distribution's package manager (calculix-ccx on Debian, " +
   'Ubuntu and Fedora), then check again.'
+// A Mac: Homebrew has no formula for CalculiX. The `ccx` of conda-forge's runs from a link, with nothing activated, and
+// MOLDA looks in the folder the link is in.
+const NO_CCX_MAC =
+  'CalculiX was not found on this computer. On a Mac, install micromamba (brew install micromamba) and run: ' +
+  'micromamba create --yes --prefix ~/.local/share/calculix --channel conda-forge calculix=2.24 && ' +
+  'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then check again.'
 
 export interface ReadyDeps {
   /** Whether uv is there, as the app tells it (`host.engine.uv`). */
@@ -32,6 +38,8 @@ export interface ReadyDeps {
   versions(): ReturnType<Engine['versions']>
   /** Why the environment could not be made the last time it was tried. */
   failed?: string
+  /** The computer's (`process.platform`), which says how a program that is missing is got. */
+  platform: NodeJS.Platform
 }
 
 type Versions = Awaited<ReturnType<Engine['versions']>>
@@ -57,7 +65,7 @@ export async function checkReady(deps: ReadyDeps): Promise<ReadinessCheck[]> {
     return [uv, { id: 'environment', label, ok: false, fix, action: MAKE_ACTION }, currentCheck(deps), ...waiting()]
   }
   const environment: ReadinessCheck = { id: 'environment', label, ok: true, found: `${pong.value.engine} ${pong.value.version}` }
-  return [uv, environment, currentCheck(deps), gmshCheck(versions), calculixCheck(versions)]
+  return [uv, environment, currentCheck(deps), gmshCheck(versions, deps.platform), calculixCheck(versions, deps.platform)]
 }
 
 /** Whether the environment was made from the engine's lock as it is now. */
@@ -90,17 +98,18 @@ const waiting = (): ReadinessCheck[] => {
   ]
 }
 
-function gmshCheck(asked: PromiseSettledResult<Versions>): ReadinessCheck {
+function gmshCheck(asked: PromiseSettledResult<Versions>, platform: NodeJS.Platform): ReadinessCheck {
   if (asked.status === 'rejected') return { ...GMSH, ok: false, fix: `gmsh could not be looked for: ${said(asked.reason)}` }
   const { gmsh, problems } = asked.value
   if (gmsh !== null) return { ...GMSH, ok: true, found: gmsh }
   const line = sentence(lastLine(problems.gmsh ?? 'It gave no reason'))
-  const fix = `gmsh came with limite's environment and did not start. ${line} Install the system library it names with your distribution's package manager.`
+  const install = platform === 'darwin' ? '' : " Install the system library it names with your distribution's package manager."
+  const fix = `gmsh came with limite's environment and did not start. ${line}${install}`
   return { ...GMSH, ok: false, fix }
 }
 
-function calculixCheck(asked: PromiseSettledResult<Versions>): ReadinessCheck {
+function calculixCheck(asked: PromiseSettledResult<Versions>, platform: NodeJS.Platform): ReadinessCheck {
   if (asked.status === 'rejected') return { ...CALCULIX, ok: false, fix: `CalculiX could not be looked for: ${said(asked.reason)}` }
   const { ccx } = asked.value
-  return ccx !== null ? { ...CALCULIX, ok: true, found: ccx } : { ...CALCULIX, ok: false, fix: NO_CCX }
+  return ccx !== null ? { ...CALCULIX, ok: true, found: ccx } : { ...CALCULIX, ok: false, fix: platform === 'darwin' ? NO_CCX_MAC : NO_CCX }
 }
