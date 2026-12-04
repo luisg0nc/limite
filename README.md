@@ -105,7 +105,8 @@ A toolkit is trusted code. It runs with your rights and MOLDA doesn't sandbox it
 ### First setup
 
 Open the Toolkits room, make sure torno reads "Ready" and press "Make it now" under limite. If CalculiX is missing,
-install it and press "Check again". Then, in a project with a torno part that has a good build, ask in the chat:
+install it and press "Check again". On a Mac, quit MOLDA and open it again after the install. Then, in a project with a
+torno part that has a good build, ask in the chat:
 
 > Is the bracket strong enough to hold a 20 kg bag? It will be screwed to the wall by its back face, and the bag hangs
 > on the end of the arm. I'll print it in PETG.
