@@ -5,7 +5,7 @@ the engine runs each as a program in its own process, imports neither and carrie
 
 - gmsh is the `gmsh` program of the PyPI wheel pinned in `pyproject.toml` (4.15.2), in the engine's environment. The
   wheel's script starts with whatever `python` is first on `PATH`, so the engine runs it with its environment's own
-  interpreter. It needs a few system libraries, `libGLU.so.1` among them.
+  interpreter. On Linux it needs a few system libraries, `libGLU.so.1` among them.
 - CalculiX is not shipped. The engine takes `ccx` on `PATH`, else the newest `ccx_2.*` there, version 2.20 or later.
 
 Units: mm, N, MPa, tonne/mm³ for density. Z is up, in the part's own frame.

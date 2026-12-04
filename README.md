@@ -35,12 +35,13 @@
 </p>
 
 > [!NOTE]
-> limite is new as a toolkit for MOLDA, which runs on x86-64 Linux. Expect rough edges, and please
+> limite is new as a toolkit for MOLDA, which runs on x86-64 Linux and on Apple silicon Macs. On a Mac, MOLDA is a
+> preview: "built and smoke-tested by CI; a chat with Claude was not tried on a Mac". Expect rough edges, and please
 > [open an issue](https://github.com/luisg0nc/limite/issues) when you find one.
 
 ## Why limite
 
-limite is a toolkit for [MOLDA](https://molda.luisg.me), a Linux desktop workbench where an AI coding agent builds
+limite is a toolkit for [MOLDA](https://molda.luisg.me), a desktop workbench where an AI coding agent builds
 things. limite checks whether a part made with [torno](https://github.com/luisg0nc/torno) is strong enough. A study says
 what holds the part, what pushes on it and the safety factor it needs.
 
@@ -65,15 +66,32 @@ repeated loading, heat, creep or the screws that hold the part. For a printed pa
 
 ### Requirements
 
-- MOLDA, on x86-64 Linux, with [Claude Code](https://code.claude.com/docs) installed and signed in.
+- MOLDA, on x86-64 Linux or an Apple silicon Mac, with [Claude Code](https://code.claude.com/docs) installed and
+  signed in. An Intel Mac cannot run it.
 - The torno toolkit.
 - CalculiX 2.20 or later, as `ccx` or `ccx_2.*` on your `PATH`. Install it yourself. On Debian, Ubuntu and Fedora the
-  package is `calculix-ccx`.
+  package is `calculix-ccx`. For a Mac, see [CalculiX on a Mac](#calculix-on-a-mac).
 - [uv](https://docs.astral.sh/uv/), which makes the Python environment for limite's engine. The MOLDA package comes
   with uv. If you run MOLDA from source, install uv yourself. The engine needs Python 3.12 or later, which uv downloads
   if you have none.
 - To be online for the first setup. It downloads gmsh among other things (its package is about 100 MB).
-- A few system libraries for gmsh, `libGLU.so.1` among them.
+- On Linux, a few system libraries for gmsh, `libGLU.so.1` among them.
+
+#### CalculiX on a Mac
+
+Homebrew has no formula for CalculiX, so on a Mac it comes from conda-forge, by way of micromamba. With
+[Homebrew](https://brew.sh) installed, run these in a terminal:
+
+```sh
+brew install micromamba
+micromamba create --yes --prefix "$HOME/.local/share/calculix" --channel conda-forge calculix=2.24
+mkdir -p ~/.local/bin
+ln -s "$HOME/.local/share/calculix/bin/ccx" ~/.local/bin/ccx
+~/.local/bin/ccx -v
+```
+
+The last command prints "This is Version 2.24". CalculiX gets an environment of its own, and the link is all limite
+needs: it finds `ccx` with no environment activated. If MOLDA was open meanwhile, quit it and open it again.
 
 ### Install
 
@@ -87,7 +105,8 @@ A toolkit is trusted code. It runs with your rights and MOLDA doesn't sandbox it
 ### First setup
 
 Open the Toolkits room, make sure torno reads "Ready" and press "Make it now" under limite. If CalculiX is missing,
-install it and press "Check again". Then, in a project with a torno part that has a good build, ask in the chat:
+install it and press "Check again". On a Mac, quit MOLDA and open it again after the install. Then, in a project with a
+torno part that has a good build, ask in the chat:
 
 > Is the bracket strong enough to hold a 20 kg bag? It will be screwed to the wall by its back face, and the bag hangs
 > on the end of the arm. I'll print it in PETG.

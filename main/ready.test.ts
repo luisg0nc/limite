@@ -10,6 +10,8 @@ function deps(over: Partial<ReadyDeps> = {}): ReadyDeps {
     environment: made,
     ping: async () => ({ engine: 'limite-kernel', version: '0.1.0', protocol: 1 }),
     versions: async () => ({ gmsh: '4.15.0', ccx: '2.21', problems: {} }),
+    // Said, so that these hold on a Mac's runner too.
+    platform: 'linux',
     ...over
   }
 }
@@ -110,6 +112,21 @@ describe('checkReady', () => {
     const checks = await checkReady(deps({ versions: async () => ({ gmsh: '4.15.0', ccx: null, problems: { ccx: 'No ccx or ccx_2.* was found on PATH.' } }) }))
     expect(checks[3]).toMatchObject({ id: 'gmsh', ok: true })
     expect(checks[4]).toStrictEqual({ id: 'calculix', label: 'CalculiX', ok: false, fix: NO_CCX })
+  })
+
+  it('on a Mac, which has no package manager of a distribution, gives the commands that bring CalculiX', async () => {
+    const ccx = await byId('calculix', { platform: 'darwin', versions: async () => ({ gmsh: '4.15.0', ccx: null, problems: {} }) })
+    expect(ccx.fix).toBe(
+      'CalculiX was not found on this computer. On a Mac, install micromamba (brew install micromamba) and run: ' +
+        'micromamba create --yes --prefix ~/.local/share/calculix --channel conda-forge calculix=2.24 && ' +
+        'mkdir -p ~/.local/bin && ln -s ~/.local/share/calculix/bin/ccx ~/.local/bin/ccx. Then quit MOLDA and open it again.'
+    )
+  })
+
+  it("on a Mac, carries gmsh's own line and sends nobody to a distribution", async () => {
+    const problem = 'dyld[123]: Library not loaded: libexample.dylib'
+    const gmsh = await byId('gmsh', { platform: 'darwin', versions: async () => ({ gmsh: null, ccx: '2.24', problems: { gmsh: problem } }) })
+    expect(gmsh.fix).toBe("gmsh came with limite's environment and did not start. dyld[123]: Library not loaded: libexample.dylib.")
   })
 
   it('says why neither could be looked for', async () => {

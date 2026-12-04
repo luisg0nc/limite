@@ -12,23 +12,42 @@ repeated loading, heat, creep or the screws that hold the part.
 
 ## What it needs
 
+- MOLDA on x86-64 Linux or an Apple silicon Mac. An Intel Mac cannot run it. On a Mac, MOLDA is a preview: "built and
+  smoke-tested by CI; a chat with Claude was not tried on a Mac".
 - torno, switched on in the project. limite depends on it, since a study is of a torno part.
 - uv, which runs limite's engine. The MOLDA package comes with it. If you run MOLDA from source, install it from
   [docs.astral.sh/uv](https://docs.astral.sh/uv/).
 - Python 3.12 or later, which uv fetches if you have none. The first setup also fetches gmsh, about 100 MB, so it
   needs the network.
 - CalculiX, version 2.20 or later. You install it, because limite doesn't ship it. On Debian, Ubuntu and Fedora the
-  package is `calculix-ccx`. limite uses `ccx` on `PATH`, or else the newest `ccx_2.*` there.
+  package is `calculix-ccx`. For a Mac, see below. limite uses `ccx` on `PATH`, or else the newest `ccx_2.*` there.
 
-gmsh comes with the engine's environment, but it needs a few system libraries, `libGLU.so.1` among them. If one is
-missing, the gmsh check names it. Install it with your package manager. gmsh and CalculiX are GPL programs. limite runs
-each as a program of its own and carries none of their code.
+gmsh comes with the engine's environment. On Linux it also needs a few system libraries, `libGLU.so.1` among them. If
+one is missing, the gmsh check names it. Install it with your package manager. gmsh and CalculiX are GPL programs.
+limite runs each as a program of its own and carries none of their code.
+
+### CalculiX on a Mac
+
+Homebrew has no formula for CalculiX, so on a Mac it comes from conda-forge, by way of micromamba. With
+[Homebrew](https://brew.sh) installed, run these in a terminal:
+
+```sh
+brew install micromamba
+micromamba create --yes --prefix "$HOME/.local/share/calculix" --channel conda-forge calculix=2.24
+mkdir -p ~/.local/bin
+ln -s "$HOME/.local/share/calculix/bin/ccx" ~/.local/bin/ccx
+~/.local/bin/ccx -v
+```
+
+The last command prints "This is Version 2.24". CalculiX gets an environment of its own, and the link is all limite
+needs: it finds `ccx` with no environment activated. If MOLDA was open meanwhile, quit it and open it again.
 
 ## First setup
 
 1. Open the Toolkits room. Make sure torno reads "Ready".
 2. On limite, press "Make it now".
-3. Check the gmsh and CalculiX lines. If CalculiX is missing, install it and press "Check again".
+3. Check the gmsh and CalculiX lines. If CalculiX is missing, install it and press "Check again". On a Mac, quit MOLDA
+   and open it again after the install.
 
 ## A worked study: a bracket that holds a bag
 
