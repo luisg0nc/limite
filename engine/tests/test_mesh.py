@@ -82,9 +82,17 @@ def script(path, body: str):
     return path
 
 
+#: A Mac's own, by its path.
+PS = "/bin/ps"
+
+
 def alive(pid: int) -> bool:
     if sys.platform == "darwin":  # No /proc there.
-        state = subprocess.run(["/bin/ps", "-o", "state=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        said = subprocess.run([PS, "-o", "state=", "-p", str(pid)], capture_output=True, text=True, errors="replace")
+        # A pid that is not there is a quiet exit 1. Anything else `ps` fails at must not read as "gone".
+        if said.returncode != 0 and (said.returncode != 1 or said.stderr.strip()):
+            raise RuntimeError(f"ps failed for {pid} with {said.returncode}: {said.stderr.strip()}")
+        state = said.stdout.strip()
         return bool(state) and not state.startswith("Z")
     try:
         with open(f"/proc/{pid}/stat") as told:
@@ -172,6 +180,61 @@ def test_on_a_mac_a_program_past_its_limit_is_ended_with_a_ps(tmp_path, monkeypa
     assert time.monotonic() - started < 15
     monkeypatch.undo()
     assert not alive(int(done.output.split()[0]))
+
+
+def test_on_a_mac_a_ps_that_fails_is_never_read_as_a_process_that_is_gone(tmp_path, monkeypatch):
+    ps = script(tmp_path / "ps", "import sys\nsys.stderr.write('ps: no such option\\n')\nsys.exit(1)\n")
+    a_mac(monkeypatch, ps)
+    monkeypatch.setitem(globals(), "PS", str(ps))
+    with pytest.raises(RuntimeError, match="no such option"):
+        alive(os.getpid())
+
+
+@pytest.mark.parametrize(("code", "said"), [(1, ""), (0, "  Z  ")], ids=["not there", "waiting to be reaped"])
+def test_on_a_mac_a_process_is_gone_when_ps_says_so(tmp_path, monkeypatch, code, said):
+    ps = script(tmp_path / "ps", f"import sys\nprint({said!r})\nsys.exit({code})\n")
+    a_mac(monkeypatch, ps)
+    monkeypatch.setitem(globals(), "PS", str(ps))
+    assert not alive(os.getpid())
+
+
+def test_on_a_mac_a_line_of_ps_that_is_no_pair_is_passed_over(tmp_path, monkeypatch):
+    # A blank line, a warning of two words and one of many, and a half pair, among good pairs.
+    ps = script(
+        tmp_path / "ps",
+        "print('  100     1\\n\\nps: warning\\nps: something went wrong\\n  101   100\\n  300\\n  102   x\\n  102   101')\n",
+    )
+    a_mac(monkeypatch, ps)
+    assert sorted(programs._descendants(100)) == [101, 102]
+
+
+def test_on_a_mac_a_line_of_ps_that_is_no_utf_8_is_passed_over(tmp_path, monkeypatch):
+    ps = script(
+        tmp_path / "ps",
+        "import sys\nsys.stdout.buffer.write(b'ps: \\xff\\n  101   100\\n')\n",
+    )
+    a_mac(monkeypatch, ps)
+    assert programs._descendants(100) == [101]
+
+
+def test_on_a_mac_a_program_past_its_limit_goes_though_ps_says_more_than_pairs(tmp_path, monkeypatch):
+    slow = script(
+        tmp_path / "slow",
+        "import os, subprocess, time\nchild = subprocess.Popen(['sleep', '60'])\n"
+        f"open({str(tmp_path / 'pairs')!r}, 'w').write(f'\\nps: warning\\n{{child.pid}} {{os.getpid()}}\\n')\n"
+        "print(os.getpid(), child.pid, flush=True)\ntime.sleep(60)\n",
+    )
+    ps = script(tmp_path / "ps", f"print(open({str(tmp_path / 'pairs')!r}).read())\n")
+    a_mac(monkeypatch, ps)
+    done = programs.run([str(slow)], cwd=tmp_path, limit_s=1.0, log=tmp_path / "slow.log")
+    assert done.timed_out
+    monkeypatch.undo()
+    for pid in map(int, done.output.split()):
+        for _ in range(50):
+            if not (living := alive(pid)):
+                break
+            time.sleep(0.1)
+        assert not living
 
 
 def test_gmsh_s_own_line_without_its_colours():

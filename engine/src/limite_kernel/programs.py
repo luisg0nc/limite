@@ -47,16 +47,21 @@ def _in_proc() -> dict[int, list[int]]:
 
 
 def _of_ps() -> dict[int, list[int]]:
-    """Each process's children, as `ps` says them. None where it cannot be run or takes too long: what is past its limit
-    is ended all the same."""
+    """Each process's children, as `ps` says them: a line that is not two integers is passed over. An empty dict where it
+    cannot be run or takes too long: what is past its limit is ended all the same."""
     try:
-        told = subprocess.run([PS, "-A", "-o", "pid=,ppid="], capture_output=True, text=True, timeout=PS_S).stdout
+        told = subprocess.run(
+            [PS, "-A", "-o", "pid=,ppid="], capture_output=True, text=True, errors="replace", timeout=PS_S
+        ).stdout
     except (OSError, subprocess.SubprocessError):
         return {}
     children: dict[int, list[int]] = {}
     for line in told.splitlines():
-        pid, parent = line.split()
-        children.setdefault(int(parent), []).append(int(pid))
+        try:
+            pid, parent = map(int, line.split())
+        except ValueError:
+            continue
+        children.setdefault(parent, []).append(pid)
     return children
 
 
