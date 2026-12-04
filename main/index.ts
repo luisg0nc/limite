@@ -52,7 +52,8 @@ export function activate(host: MainHost): void {
     environment: stand ? { made: true, current: true } : await host.engine.environment(),
     ping: () => kept(ctx.engine.ping(probe())),
     versions: () => kept(ctx.engine.versions(probe())),
-    failed
+    failed,
+    platform: process.platform
   })
 
   host.readiness.register(async () => checkReady(await deps()), { optional: OPTIONAL })
