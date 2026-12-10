@@ -211,6 +211,8 @@ function mount(host: UiHost, el: HTMLElement, ctx: ViewContext): () => void {
       input = text
     }
     input.id = id
+    // Named outright: the label holds the field and its unit, which a reader would run together with its value.
+    input.setAttribute('aria-label', field.kind === 'number' && field.unit ? `${field.label}, ${field.unit}` : field.label)
     input.value = staged[field.id] ?? fileValue(field)
     const was = make('p', '', 'limite-was')
     was.id = `${id}-was`

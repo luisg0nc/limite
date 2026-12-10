@@ -79,6 +79,7 @@ describe('the Study panel', () => {
     expect([...el.querySelectorAll('legend')].map((one) => one.textContent)).toEqual(['bag, a force', "own, the part's weight", 'Margin and mesh'])
     expect(control(el, 'bag, a force', 'Size').value).toBe('196')
     expect(control(el, 'bag, a force', 'Size').closest('label')!.textContent).toBe('SizeN')
+    expect([...el.querySelectorAll('input, select')].map((one) => one.getAttribute('aria-label'))).toEqual(['Size, N', 'Way', 'Safety factor', 'Mesh size, mm'])
     expect(control(el, 'bag, a force', 'Way').value).toBe('-z')
     expect(control(el, 'Margin and mesh', 'Safety factor').value).toBe('2')
     const mesh = control(el, 'Margin and mesh', 'Mesh size') as HTMLInputElement
