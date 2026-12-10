@@ -1,14 +1,19 @@
 // `<study>/study.json`, format 1: the one source of a study. Claude writes it and limite alone reads it. It names the
 // torno part, what holds it still and what pushes on it, each by face refs of one build of that part. Reading it is pure:
-// whatever is wrong is a problem that names the field. An error means nothing can be solved; a warning does not.
+// whatever is wrong is a problem that names the field. An error means nothing can be solved; a warning does not. It uses
+// nothing of Node's, since the Study panel reads what the person stages with it, in the window.
 
 import type { BuildProblem, Ref, Vec3 } from '@molda/sdk'
 
 export const STUDY_FILE = 'study.json'
 export const STUDY_MAX_BYTES = 65_536
+
+const bytesOf = (text: string): number => new TextEncoder().encode(text).length
 export const SAFETY = 2
 /** The mesh's size, mm, of a study that says none. */
 export const MESH_MM = 2
+/** The most elements a study's mesh may have. */
+export const MOST_ELEMENTS = 200_000
 
 const MOST_SETS = 16
 const MOST_FACES = 64
@@ -102,7 +107,7 @@ function parsed(text: string): { value: unknown } | { why: string } {
 
 /** The part a study.json names, whatever else is wrong with it; null for a file that cannot be read or names none. */
 export function partNamed(text: string | null): string | null {
-  if (text === null || Buffer.byteLength(text) > STUDY_MAX_BYTES) return null
+  if (text === null || bytesOf(text) > STUDY_MAX_BYTES) return null
   const read = parsed(text)
   const part = 'value' in read && isObject(read.value) ? read.value.part : undefined
   return typeof part === 'string' && ITEM_ID.test(part) ? part : null
@@ -278,7 +283,7 @@ export function readStudy(text: string | null): { study: Study | null; problems:
   const none = (message: string): { study: null; problems: BuildProblem[] } => ({ study: null, problems: [{ code: 'study', severity: 'error', message }] })
 
   if (text === null) return none(`${STUDY_FILE} is missing.`)
-  if (Buffer.byteLength(text) > STUDY_MAX_BYTES) return none(`${STUDY_FILE} is over ${STUDY_MAX_BYTES / 1024} KiB, so it is not read.`)
+  if (bytesOf(text) > STUDY_MAX_BYTES) return none(`${STUDY_FILE} is over ${STUDY_MAX_BYTES / 1024} KiB, so it is not read.`)
   const read = parsed(text)
   if ('why' in read) return none(`${STUDY_FILE} is not JSON: ${read.why}`)
   const file = read.value

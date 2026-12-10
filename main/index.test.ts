@@ -27,7 +27,7 @@ describe('the manifest', () => {
     expect(manifest).toStrictEqual({
       id: 'limite',
       name: 'limite',
-      version: '1.2.0',
+      version: '1.3.0',
       sdk: '^1.2.0',
       description: 'Strength checks of torno parts, meshed with gmsh and solved with CalculiX on this computer',
       icon: { light: 'icons/limite.svg' },
@@ -35,7 +35,10 @@ describe('the manifest', () => {
       dependsOn: ['torno'],
       main: 'dist/main.js',
       ui: 'dist/ui.js',
-      panels: [{ id: 'result', kind: 'study', name: 'Result' }],
+      panels: [
+        { id: 'result', kind: 'study', name: 'Result' },
+        { id: 'study', kind: 'study', name: 'Study' }
+      ],
       skill: 'skill',
       // The image's digest is written by a release, from what the image workflow printed.
       container: { image: 'ghcr.io/luisg0nc/limite-engine', digests: { 'linux/amd64': manifest.container.digests['linux/amd64'] }, megabytes: manifest.container.megabytes }
