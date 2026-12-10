@@ -58,6 +58,8 @@ repeated loading, heat, creep or the screws that hold the part. For a printed pa
   least your safety factor.
 - **Point at the faces.** Click a face, or pin a note to it, to show the agent what is held and what is loaded.
 - **Kept up to date.** A study is built again after each good build of its part, and requirements on it run again too.
+- **Change it yourself.** The Study panel changes a load, the safety factor, the mesh size or the print settings without
+  asking the agent. Nothing is written until you press Apply.
 - **Printed parts and metals.** There are numbers for PLA, PETG, ABS, ASA, PA12, PC, two aluminium alloys, two
   structural steels and two stainless steels. A printed part is solved with the way it lies on the bed, its walls and
   its infill.
