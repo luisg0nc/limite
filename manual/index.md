@@ -60,7 +60,7 @@ MOLDA 1.2 or later can run limite's engine in a container, from an image made fo
 on x86-64 Linux only. There is no image for ARM, since gmsh has no package for Linux on ARM.
 
 1. In the Toolkits room, under limite, choose "In a container". The line under it names Docker or Podman and the size.
-2. Press "Get the image, about 325 MB". The image takes about 920 MB on disk.
+2. Press "Get the image, about 316 MB". The image takes about 920 MB on disk.
 3. When limite reads "Ready", build studies as usual.
 
 The image holds CalculiX 2.21 from Ubuntu 24.04, the libraries gmsh needs and the engine's Python environment with gmsh
