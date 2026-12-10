@@ -1,0 +1,75 @@
+/* limite's own: its colour, and the drawings of its pieces. Its line is the stress fringe. The rest of the page is
+   the bench (css/bench.css), the same on each toolkit's site. */
+
+:root {
+  --tk: #B93A1E; --tk-deep: #8F2B15;
+  --ramp: linear-gradient(90deg, #2E5C9E, #6FA6BC 25%, #E5D7A1 50%, #E39A3B 75%, #C33A1F);
+}
+@media (prefers-color-scheme: dark) { :root { --tk-deep: #7E2512; --ramp: linear-gradient(90deg, #3B69AA, #6A9DB2 25%, #CFC294 50%, #D18E38 75%, #C2412A); } }
+
+/* The study's window: a beam at a wall, in white on the toolkit's colour, its stress in bands of white. */
+.beam .wall rect { fill: rgba(255, 255, 255, .16); }
+.beam .wall path { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 1.6; stroke-linecap: round; }
+.beam .ghost { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.beam .beam-body { fill: rgba(255, 255, 255, .12); stroke: #FFFFFF; stroke-width: 1.8; stroke-linejoin: round; }
+.beam .fringes path { fill: #FFFFFF; }
+.beam .load { fill: #FFFFFF; }
+.beam .peak-mark circle { fill: none; stroke: #FFFFFF; stroke-width: 2; }
+.beam .tip-mark path { stroke: #FFFFFF; stroke-width: 2; stroke-linecap: round; }
+
+/* The torno part. */
+.iso .f-top { fill: var(--raised); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.iso .f-front { fill: var(--sunk); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.iso .f-side { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+
+/* The bracket from the side, on a plate. */
+.side .hatch path { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+.side .body { fill: var(--raised); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.side .held { fill: var(--tk); }
+.side .push { fill: var(--ink); }
+.side .lab { fill: var(--ink-2); font: 600 12px var(--font-ui); }
+
+/* Views: the stress and the bend, each on or off. */
+.vm .hot { opacity: 1; transition: opacity .3s; }
+.vm .cold { fill: var(--raised); opacity: 0; transition: opacity .3s; }
+.vm .outline { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.vm .bent { fill: var(--ink); fill-opacity: .12; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; transition: opacity .3s; }
+.vm .mark circle { fill: none; stroke: var(--ink); stroke-width: 2; }
+.vm .mark path { stroke: var(--ink); stroke-width: 1.2; }
+.vm .mark text { fill: var(--ink-2); font: 600 11.5px var(--font-ui); }
+.vm .bend-mark { transition: opacity .3s; }
+.no-stress .vm .hot { opacity: 0; }
+.no-stress .vm .cold { opacity: 1; }
+.no-bent .vm .bent, .no-bent .vm .bend-mark { opacity: 0; }
+@media (prefers-color-scheme: dark) { .vm .hot { filter: brightness(.92) saturate(.92); } }
+
+/* Making: the materials, the one in use filled. */
+.mats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+.mats li { padding: 3px 9px; border-radius: 999px; background: var(--sunk); font: 500 12.5px var(--font-mono); color: var(--ink-2); }
+.mats li.on { background: var(--tk); color: var(--on-tk); }
+
+/* The result's rule, read left to right. */
+.rule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--sunk); font-weight: 600; font-size: 13.5px; }
+.rule .op { color: var(--muted); font-size: 16px; }
+.rule b { padding: 1px 9px; border-radius: 999px; background: var(--tk); color: var(--on-tk); }
+
+/* Builds: the part's build, and the study that follows it. */
+.rebuild th img { width: 18px; height: 18px; }
+.rebuild td { transition: color .25s; }
+[data-at="1"] .rebuild [data-study-says] { color: var(--muted); }
+
+/* The skin against the shape. */
+.skin-h { margin: 12px 0 4px; font: 700 17px/1.1 var(--font-name); }
+.skin { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.skin th { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); text-align: left; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.skin td { padding: 5px 0; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--font-mono); font-size: 12.5px; }
+.skin td:first-of-type { width: 100%; padding-right: 10px; }
+.skin td:last-child { text-align: right; }
+.skin .on th, .skin .on td { color: var(--ink); font-weight: 600; }
+.skin .truth th, .skin .truth td { color: var(--ink); }
+.bar { display: block; height: 8px; border-radius: 8px; background: var(--sunk); overflow: hidden; }
+.bar i { display: block; height: 100%; width: calc(var(--v) / .4 * 100%); border-radius: 8px; background: var(--steel); transition: width .4s; }
+.skin .on .bar i { background: var(--tk); }
+.skin .truth .bar i { background: var(--ink-2); }
+.motion .piece.on .bar i { animation: grow .9s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes grow { from { width: 0; } }
