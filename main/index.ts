@@ -1,7 +1,7 @@
 // limite's main side: strength checks of torno parts. It takes torno's published API, registers its areas, and what it
 // needs on this computer. Its engine is the Python package in `engine/`, spoken to by `engine.ts`.
 
-import type { MainHost } from '@molda/sdk'
+import { containerChecks, type MainHost } from '@molda/sdk'
 import { registerChecks } from './checks'
 import type { LimiteCtx } from './context'
 import { engineOf, standInOf } from './engine'
@@ -42,29 +42,40 @@ export function activate(host: MainHost): void {
   for (const register of areas) register(ctx)
   registerWindow(ctx)
 
-  /** Why the environment could not be made the last time it was tried. */
-  let failed: string | undefined
+  /**
+   * Why the environment could not be made, or the image got, the last time it was tried, and of which of the two: the
+   * person may change where the engine runs in between.
+   */
+  let failed: { where: 'native' | 'container'; why: string } | undefined
+  const where = (): 'native' | 'container' => host.engine.where?.() ?? 'native'
   const probe = (): AbortSignal => AbortSignal.any([left, AbortSignal.timeout(PROBE_MS)])
 
-  const deps = async (): Promise<ReadyDeps> => ({
+  const deps = async (): Promise<ReadyDeps> => {
+    const engine = {
+      ping: () => kept(ctx.engine.ping(probe())),
+      versions: () => kept(ctx.engine.versions(probe())),
+      failed: failed?.where === where() ? failed.why : undefined,
+      platform: process.platform
+    }
     // The stand-in needs no uv and no environment.
-    uv: stand ? { found: true, version: 'a stand-in' } : await host.engine.uv(),
-    environment: stand ? { made: true, current: true } : await host.engine.environment(),
-    ping: () => kept(ctx.engine.ping(probe())),
-    versions: () => kept(ctx.engine.versions(probe())),
-    failed,
-    platform: process.platform
-  })
+    if (stand) return { ...engine, uv: { found: true, version: 'a stand-in' }, environment: { made: true, current: true } }
+    // In a container (asked each time: the person may change it while limite runs), Docker or Podman and the image are
+    // asked about, and the action that makes the environment gets the image: `host.engine.sync` pulls it there.
+    const container = await containerChecks(host, { imageAction: MAKE })
+    if (container.length > 0) return { ...engine, container, uv: { found: false }, environment: { made: false, current: false } }
+    return { ...engine, uv: await host.engine.uv(), environment: await host.engine.environment() }
+  }
 
   host.readiness.register(async () => checkReady(await deps()), { optional: OPTIONAL })
 
   host.readiness.onAction(MAKE, async (say, signal) => {
     const ends = AbortSignal.any([signal, left])
     failed = undefined
+    const of = where()
     try {
       await kept(host.engine.sync({ project: ENGINE }, say, ends))
     } catch (e) {
-      if (!ends.aborted) failed = e instanceof Error ? e.message : String(e)
+      if (!ends.aborted) failed = { where: of, why: e instanceof Error ? e.message : String(e) }
       throw e
     }
   })

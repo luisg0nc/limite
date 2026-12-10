@@ -22,6 +22,9 @@ repeated loading, heat, creep or the screws that hold the part.
 - CalculiX, version 2.20 or later. You install it, because limite doesn't ship it. On Debian, Ubuntu and Fedora the
   package is `calculix-ccx`. For a Mac, see below. limite uses `ccx` on `PATH`, or else the newest `ccx_2.*` there.
 
+On Linux with an x86-64 processor you can instead run the engine in a container, with Docker or Podman, and install
+neither CalculiX nor uv: see "Running the engine in a container".
+
 gmsh comes with the engine's environment. On Linux it also needs a few system libraries, `libGLU.so.1` among them. If
 one is missing, the gmsh check names it. Install it with your package manager. gmsh and CalculiX are GPL programs.
 limite runs each as a program of its own and carries none of their code.
@@ -48,6 +51,26 @@ needs: it finds `ccx` with no environment activated. If MOLDA was open meanwhile
 2. On limite, press "Make it now".
 3. Check the gmsh and CalculiX lines. If CalculiX is missing, install it and press "Check again". On a Mac, quit MOLDA
    and open it again after the install.
+
+With a container, in place of steps 2 and 3: choose "In a container" under limite and press "Get the image".
+
+## Running the engine in a container
+
+MOLDA 1.2 or later can run limite's engine in a container, from an image made for limite. This is optional, and works
+on x86-64 Linux only. There is no image for ARM, since gmsh has no package for Linux on ARM.
+
+1. In the Toolkits room, under limite, choose "In a container". The line under it names Docker or Podman and the size.
+2. Press "Get the image, about 325 MB". The image takes about 920 MB on disk.
+3. When limite reads "Ready", build studies as usual.
+
+The image holds CalculiX 2.21 from Ubuntu 24.04, the libraries gmsh needs and the engine's Python environment with gmsh
+4.15.2. It holds none of limite's code, which MOLDA runs from the toolkit's folder. The engine runs as you, with no
+network. It reads the project and the toolkit's folder, and writes only to limite's own folder in the project and to
+its cache. Where torno's engine runs is torno's own setting.
+
+A new version of limite may need another image. The Toolkits room then says the image is not here yet, or out of date,
+and no solve runs until you press "Get the image" again. `engine/image/SOURCES` in limite's repository says where the
+source of each program in the image is, and the image's `/licenses` folder holds their licences.
 
 ## A worked study: a bracket that holds a bag
 

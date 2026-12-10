@@ -1,0 +1,52 @@
+The image of limite's engine, and where the source of each program in it is
+
+This image is a collection of separate programs. limite's own code is not in it: MOLDA mounts the toolkit's folder and
+runs the engine from there. Each program below is as its makers or its distribution built it, unchanged, and the engine
+runs gmsh and CalculiX as programs of their own.
+
+The base image
+
+  ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+  Ubuntu's own image of Ubuntu 24.04, by its digest.
+
+CalculiX (ccx), GPL-2.0-or-later: /licenses/calculix.txt and /licenses/GPL-2.0
+
+  The Ubuntu package calculix-ccx 2.21-1, from the universe component.
+  Source, as Ubuntu built it: apt-get source calculix-ccx=2.21-1
+  or https://launchpad.net/ubuntu/+source/calculix-ccx/2.21-1
+  The program's own source from its author: http://www.dhondt.de/ccx_2.21.src.tar.bz2
+
+gmsh 4.15.2, GPL-2.0-or-later with the exceptions in its licence: /licenses/gmsh.txt
+
+  The program of gmsh's wheel from PyPI, in /opt/venv, as engine/uv.lock pins it.
+  Source: https://gmsh.info/src/gmsh-4.15.2-source.tgz
+  and its repository: https://gitlab.onelab.info/gmsh/gmsh, tag gmsh_4_15_2.
+
+  Its makers built other libraries into that program (`gmsh -info` lists them), among them:
+
+    OpenCASCADE 7.8.1, LGPL-2.1 with an exception (/licenses/LGPL-2.1):
+      https://github.com/Open-Cascade-SAS/OCCT, tag V7_8_1
+    FLTK 1.3.11, LGPL-2.0 with exceptions (/licenses/LGPL-2.0):
+      https://github.com/fltk/fltk, tag release-1.3.11
+    MED 4.1.0, LGPL-3.0-or-later (/licenses/LGPL-3.0 and /licenses/GPL-3.0):
+      from the SALOME platform, https://www.salome-platform.org
+
+The Python packages in /opt/venv
+
+  Each with its version in python-packages.txt, as engine/uv.lock pins them, from PyPI: the source of each is on its
+  page there, https://pypi.org/project/<name>/<version>/. Each one's licence is in its folder <name>-<version>.dist-info
+  under /opt/venv/lib/python3.12/site-packages, and numpy's and scipy's are also /licenses/numpy.txt and
+  /licenses/scipy.txt. The wheels of numpy and scipy carry OpenBLAS, and GCC's libgfortran (GPL-3.0 with the GCC runtime
+  library exception) and libquadmath (LGPL-2.1-or-later), whose source is GCC's: https://gcc.gnu.org/releases.html
+
+The Ubuntu packages
+
+  Every Debian package in the image, with its version and its source package's name and version, is in packages.txt.
+  Its licence is in /usr/share/doc/<package>/copyright. CalculiX, Python and the libraries gmsh loads are among them.
+  The source of each, by the source package's name and version in packages.txt:
+
+    apt-get source <source package>=<version>
+
+  from Ubuntu's archive, or https://launchpad.net/ubuntu/+source/<source package>/<version>.
+
+To ask for any of these sources, open an issue at https://github.com/luisg0nc/limite.
