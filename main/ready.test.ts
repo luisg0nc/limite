@@ -1,3 +1,4 @@
+import type { ReadinessCheck } from '@molda/sdk'
 import { describe, expect, it, vi } from 'vitest'
 import { checkReady, MAKE, OPTIONAL, type ReadyDeps } from './ready'
 
@@ -127,6 +128,87 @@ describe('checkReady', () => {
     const problem = 'dyld[123]: Library not loaded: libexample.dylib'
     const gmsh = await byId('gmsh', { platform: 'darwin', versions: async () => ({ gmsh: null, ccx: '2.24', problems: { gmsh: problem } }) })
     expect(gmsh.fix).toBe("gmsh came with limite's environment and did not start. dyld[123]: Library not loaded: libexample.dylib.")
+  })
+
+  describe('in a container', () => {
+    // What the SDK's containerChecks answers, as a host 1.2 gives it.
+    const docker = { id: 'container', label: 'Docker is here', ok: true, found: '29.8.1' }
+    const image = { id: 'image', label: "The engine's image is here", ok: true, found: '922 MB' }
+    const notHere: ReadinessCheck = {
+      id: 'image',
+      label: "The engine's image is not here yet",
+      ok: false,
+      fix: 'The image is not here yet: press Get the image.',
+      action: { id: MAKE, label: 'Get the image, about 325 MB' },
+      setup: true,
+      waitsFor: 'container'
+    }
+    const contained = (over: Partial<ReadyDeps> = {}): ReadyDeps => deps({ uv: { found: false }, environment: notMade, container: [docker, image], ...over })
+    const MEND = "It came with the engine's image: run the engine on this computer instead, in the Toolkits room."
+
+    it('asks nothing of uv or of an environment of its own, and finds the engine, gmsh and CalculiX in the image', async () => {
+      expect(await checkReady(contained())).toStrictEqual([
+        docker,
+        image,
+        { id: 'environment', label: 'Python environment', ok: true, found: 'limite-kernel 0.1.0, in the image' },
+        { id: 'environment-current', label: 'Python environment is up to date', ok: true },
+        { id: 'gmsh', label: 'gmsh', ok: true, found: '4.15.0' },
+        { id: 'calculix', label: 'CalculiX', ok: true, found: '2.21' }
+      ])
+    })
+
+    it('with no image yet, runs nothing and has the rest wait for it', async () => {
+      const [ping, versions] = [vi.fn(), vi.fn()]
+      expect(await checkReady(contained({ container: [docker, notHere], ping, versions }))).toStrictEqual([
+        docker,
+        notHere,
+        { id: 'environment', label: 'Python environment', ok: false, fix: 'It starts once the image is here.', waitsFor: 'image' },
+        { id: 'environment-current', label: "Python environment's version is not known yet", ok: false, fix: 'It is looked at once the image is here.', waitsFor: 'image' },
+        waitingGmsh,
+        waitingCcx
+      ])
+      for (const run of [ping, versions]) expect(run).not.toHaveBeenCalled()
+    })
+
+    it('with no runtime that answers, waits for what failed', async () => {
+      const down = { id: 'container', label: 'Docker does not answer', ok: false, fix: 'Docker does not answer.' }
+      expect((await checkReady(contained({ container: [down, { ...notHere, setup: undefined }] })))[2]).toMatchObject({ id: 'environment', waitsFor: 'image' })
+      expect((await checkReady(contained({ container: [down] })))[1]).toMatchObject({ id: 'environment', ok: false, waitsFor: 'container' })
+    })
+
+    it('says why the image could not be got the last time', async () => {
+      expect(await byId('image', { ...contained({ container: [docker, notHere] }), failed: 'manifest unknown' })).toStrictEqual({
+        ...notHere,
+        fix: 'The image could not be got: manifest unknown'
+      })
+    })
+
+    it('says in words that an engine does not start in its image, with nothing to make', async () => {
+      expect(await byId('environment', contained({ ping: async () => Promise.reject(new Error('exec /opt/venv/bin/python: no such file')) }))).toStrictEqual({
+        id: 'environment',
+        label: 'Python environment',
+        ok: false,
+        fix: "limite's engine did not start in its image: exec /opt/venv/bin/python: no such file"
+      })
+    })
+
+    it('sends no one to install gmsh or CalculiX, on any system: they came with the image', async () => {
+      for (const platform of ['linux', 'darwin'] as const) {
+        const versions = async () => ({ gmsh: null, ccx: null, problems: { gmsh: 'libGLU.so.1: cannot open', ccx: 'CalculiX exited with 127' } })
+        expect(await byId('gmsh', contained({ platform, versions }))).toStrictEqual({
+          id: 'gmsh',
+          label: 'gmsh',
+          ok: false,
+          fix: `gmsh did not start. libGLU.so.1: cannot open. ${MEND}`
+        })
+        expect(await byId('calculix', contained({ platform, versions }))).toStrictEqual({
+          id: 'calculix',
+          label: 'CalculiX',
+          ok: false,
+          fix: `CalculiX cannot be used. CalculiX exited with 127. ${MEND}`
+        })
+      }
+    })
   })
 
   it('says why neither could be looked for', async () => {
