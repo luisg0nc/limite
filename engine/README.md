@@ -6,7 +6,10 @@ the engine runs each as a program in its own process, imports neither and carrie
 - gmsh is the `gmsh` program of the PyPI wheel pinned in `pyproject.toml` (4.15.2), in the engine's environment. The
   wheel's script starts with whatever `python` is first on `PATH`, so the engine runs it with its environment's own
   interpreter. On Linux it needs a few system libraries, `libGLU.so.1` among them.
-- CalculiX is not shipped. The engine takes `ccx` on `PATH`, else the newest `ccx_2.*` there, version 2.20 or later.
+- CalculiX is not shipped with the engine. It takes `ccx` on `PATH`, else the newest `ccx_2.*` there, version 2.20 or
+  later.
+- `Containerfile` makes an image with CalculiX from Ubuntu's package and this engine's environment, for MOLDA's "In a
+  container". It carries none of the engine's code, and `image/SOURCES` says where each program's source is.
 
 Units: mm, N, MPa, tonne/mm³ for density. Z is up, in the part's own frame.
 

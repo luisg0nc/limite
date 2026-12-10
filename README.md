@@ -77,6 +77,21 @@ repeated loading, heat, creep or the screws that hold the part. For a printed pa
 - To be online for the first setup. It downloads gmsh among other things (its package is about 100 MB).
 - On Linux, a few system libraries for gmsh, `libGLU.so.1` among them.
 
+On Linux with an x86-64 processor you can skip CalculiX, uv and those libraries and [use a container](#or-a-container).
+
+#### Or a container
+
+MOLDA 1.2 or later can run limite's engine in a container, with Docker or Podman. In the Toolkits room, choose "In a
+container" under limite and press "Get the image". The image is about 325 MB to download and takes about 920 MB on
+disk. It holds CalculiX 2.21 (Ubuntu 24.04's package), the libraries gmsh needs and the engine's Python environment
+with gmsh 4.15.2. It holds none of limite's code, which MOLDA runs from the toolkit's folder as it does natively. The
+engine runs as you, with no network.
+
+The container is optional, and limite still needs torno. There is no image for ARM, since gmsh has no package for Linux
+on ARM, so a Mac with Apple silicon uses the [micromamba way](#calculix-on-a-mac).
+[engine/image/SOURCES](engine/image/SOURCES) says where the source of each program in the image is, and the image's
+`/licenses` folder holds the licences.
+
 #### CalculiX on a Mac
 
 Homebrew has no formula for CalculiX, so on a Mac it comes from conda-forge, by way of micromamba. With
@@ -105,8 +120,9 @@ A toolkit is trusted code. It runs with your rights and MOLDA doesn't sandbox it
 ### First setup
 
 Open the Toolkits room, make sure torno reads "Ready" and press "Make it now" under limite. If CalculiX is missing,
-install it and press "Check again". On a Mac, quit MOLDA and open it again after the install. Then, in a project with a
-torno part that has a good build, ask in the chat:
+install it and press "Check again". On a Mac, quit MOLDA and open it again after the install. With a
+[container](#or-a-container), press "Get the image" in place of all that. Then, in a project with a torno part that has
+a good build, ask in the chat:
 
 > Is the bracket strong enough to hold a 20 kg bag? It will be screwed to the wall by its back face, and the bag hangs
 > on the end of the arm. I'll print it in PETG.
@@ -149,7 +165,7 @@ pnpm test          # the unit tests, against a stand-in engine
 pnpm run pack      # builds dist/ and writes limite-<version>.tgz
 ```
 
-`pnpm install` takes `@molda/sdk` from the `sdk-v1.0.0` release of [MOLDA](https://github.com/luisg0nc/molda), at the
+`pnpm install` takes `@molda/sdk` from the `sdk-v1.2.0` release of [MOLDA](https://github.com/luisg0nc/molda), at the
 address `package.json` names. The `@molda` name on npm belongs to someone else, so never install `@molda/sdk` from
 the npm registry.
 
@@ -175,6 +191,18 @@ uv sync --frozen --no-install-project --project engine
 node test/real-solve.mjs
 ```
 
+The engine's image is made from `engine/Containerfile`. Build it from the repository's root, and run the same check
+in it:
+
+```sh
+docker build -f engine/Containerfile --build-arg LOCK_SHA256="$(sha256sum engine/uv.lock | cut -d' ' -f1)" -t limite-engine .
+node test/real-solve.mjs --image limite-engine
+```
+
+CI builds the image, and pushes nothing, when the Containerfile or the lock changes. Only the "Engine image" workflow,
+run by hand for a release, pushes it. It prints the digest and size that `container` in `toolkit.json` takes.
+[docs/hand-checks.md](docs/hand-checks.md) lists what has been checked by hand and what has not.
+
 To try a change in MOLDA, pack it and add the archive as a file. Give it a higher version in `toolkit.json` than the
 one MOLDA has, or MOLDA won't switch to it. [Writing a toolkit](https://github.com/luisg0nc/molda/blob/main/docs/toolkits.md)
 is the guide to the contract between a toolkit and MOLDA.
@@ -182,4 +210,5 @@ is the guide to the contract between a toolkit and MOLDA.
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE). gmsh and CalculiX have GPL licences. limite runs each as a separate program and
-carries none of their code.
+carries none of their code. The engine's image carries both, as programs of their own, with their licences and where
+their source is.
