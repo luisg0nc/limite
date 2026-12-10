@@ -82,7 +82,7 @@ On Linux with an x86-64 processor you can skip CalculiX, uv and those libraries 
 #### Or a container
 
 MOLDA 1.2 or later can run limite's engine in a container, with Docker or Podman. In the Toolkits room, choose "In a
-container" under limite and press "Get the image". The image is about 325 MB to download and takes about 920 MB on
+container" under limite and press "Get the image". The image is about 316 MB to download and takes about 920 MB on
 disk. It holds CalculiX 2.21 (Ubuntu 24.04's package), the libraries gmsh needs and the engine's Python environment
 with gmsh 4.15.2. It holds none of limite's code, which MOLDA runs from the toolkit's folder as it does natively. The
 engine runs as you, with no network.

@@ -13,7 +13,7 @@
   "skill": "skill",
   "container": {
     "image": "ghcr.io/luisg0nc/limite-engine",
-    "digests": { "linux/amd64": "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
-    "megabytes": 325
+    "digests": { "linux/amd64": "sha256:0cbd2489f94cf9913b975fbf761f272d5063933aa4ebbaf869eeb2824053cc3b" },
+    "megabytes": 316
   }
 }
