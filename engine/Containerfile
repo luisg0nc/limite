@@ -1,0 +1,60 @@
+# The image limite's engine may run in, for a person who chooses "In a container" in MOLDA's Toolkits room. It holds
+# CalculiX from Ubuntu's own package, the engine's Python environment at /opt/venv made from uv.lock (gmsh's program
+# among it), the system libraries that program loads, and the licences with where each program's source is.
+#
+# It holds none of the engine's code: MOLDA mounts the toolkit's folder and runs the engine from there, so a fix to the
+# engine needs no new image. It has no entrypoint and no user of its own: MOLDA runs it as the person, with a HOME of its
+# own, and the engine finds CalculiX as `ccx` on PATH, as it does on a computer.
+#
+# Built from the repository's root, with the hash of the lock it is made from:
+#
+#   docker build -f engine/Containerfile --build-arg LOCK_SHA256="$(sha256sum engine/uv.lock | cut -d' ' -f1)" .
+#
+# For amd64 only: gmsh's wheel has no build for Linux on arm64.
+
+# Ubuntu 24.04, whose universe has CalculiX. Debian 13 no longer packages it.
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS base
+ENTRYPOINT []
+RUN arch="$(dpkg --print-architecture)" \
+ && if [ "$arch" != amd64 ]; then echo "limite's image is for amd64 only, not $arch: gmsh has no wheel for it" >&2; exit 1; fi
+# CalculiX, Python for the environment, and the system libraries gmsh's program loads.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      calculix-ccx=2.21-1 \
+      python3 libglu1-mesa libgl1 libgomp1 libx11-6 libxext6 libxrender1 libxcursor1 libxinerama1 libxft2 libfontconfig1 \
+ && rm -rf /var/lib/apt/lists/*
+
+# The environment is made in a stage of its own, so that uv stays out of the image.
+FROM base AS venv
+ARG UV_VERSION=0.13.10
+ADD --checksum=sha256:5597970380083a340b7983af05a84824b4db1c62b7059c796935b7fd6dc95fd2 https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-musl.tar.gz /tmp/uv.tar.gz
+COPY engine/pyproject.toml engine/uv.lock /opt/engine/
+ARG LOCK_SHA256
+RUN echo "${LOCK_SHA256}  /opt/engine/uv.lock" | sha256sum -c - \
+ && tar -xzf /tmp/uv.tar.gz -C /tmp \
+ && cd /opt/engine \
+ && UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON=/usr/bin/python3 UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 UV_COMPILE_BYTECODE=1 \
+      /tmp/uv-x86_64-unknown-linux-musl/uv sync --frozen --no-install-project --no-dev
+
+FROM base
+COPY --from=venv /opt/venv /opt/venv
+COPY engine/image/SOURCES /licenses/SOURCES
+# The licence texts, and the packages the image holds with their versions, for SOURCES to point at.
+RUN cd /usr/share/common-licenses \
+ && cp GPL-2 /licenses/GPL-2.0 \
+ && cp GPL-3 /licenses/GPL-3.0 \
+ && cp LGPL-2 /licenses/LGPL-2.0 \
+ && cp LGPL-2.1 /licenses/LGPL-2.1 \
+ && cp LGPL-3 /licenses/LGPL-3.0 \
+ && cp /usr/share/doc/calculix-ccx/copyright /licenses/calculix.txt \
+ && cp /opt/venv/share/doc/gmsh/LICENSE.txt /licenses/gmsh.txt \
+ && cp /opt/venv/lib/python3*/site-packages/numpy-*.dist-info/licenses/LICENSE.txt /licenses/numpy.txt \
+ && cp /opt/venv/lib/python3*/site-packages/scipy-*.dist-info/LICENSE.txt /licenses/scipy.txt \
+ && dpkg-query -W -f '${Package} ${Version} ${source:Package} ${source:Version}\n' > /licenses/packages.txt \
+ && /opt/venv/bin/python -c 'import importlib.metadata as m; print("\n".join(sorted(f"{d.name} {d.version}" for d in m.distributions())))' \
+      > /licenses/python-packages.txt \
+ && chmod -R a+rX /opt/venv /licenses
+ARG LOCK_SHA256
+LABEL me.luisg.molda.lock="${LOCK_SHA256}" \
+      org.opencontainers.image.source="https://github.com/luisg0nc/limite" \
+      org.opencontainers.image.description="The engine of limite, a toolkit for MOLDA: its Python environment, gmsh and CalculiX"

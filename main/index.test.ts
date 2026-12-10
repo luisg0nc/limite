@@ -27,8 +27,8 @@ describe('the manifest', () => {
     expect(manifest).toStrictEqual({
       id: 'limite',
       name: 'limite',
-      version: '1.1.0',
-      sdk: '^1.0.0',
+      version: '1.2.0',
+      sdk: '^1.2.0',
       description: 'Strength checks of torno parts, meshed with gmsh and solved with CalculiX on this computer',
       icon: { light: 'icons/limite.svg' },
       items: [{ kind: 'study', name: 'Study' }],
@@ -36,9 +36,21 @@ describe('the manifest', () => {
       main: 'dist/main.js',
       ui: 'dist/ui.js',
       panels: [{ id: 'result', kind: 'study', name: 'Result' }],
-      skill: 'skill'
+      skill: 'skill',
+      // The image's digest is written by a release, from what the image workflow printed.
+      container: { image: 'ghcr.io/luisg0nc/limite-engine', digests: { 'linux/amd64': manifest.container.digests['linux/amd64'] }, megabytes: manifest.container.megabytes }
     })
     expect(SDK_VERSION).toMatch(/^1\./)
+  })
+
+  // gmsh has no wheel for Linux on arm64, so there is no image for it; a solve reaches no network, and gmsh and
+  // CalculiX share no memory between processes.
+  it('offers its image for amd64 alone, by digest, with its size, no network and no more shared memory', () => {
+    expect(manifest.container.digests['linux/amd64']).toMatch(/^sha256:[0-9a-f]{64}$/)
+    expect(Object.keys(manifest.container.digests)).toEqual(['linux/amd64'])
+    expect(manifest.container.megabytes).toBeGreaterThan(0)
+    expect(manifest.container).not.toHaveProperty('network')
+    expect(manifest.container).not.toHaveProperty('shm')
   })
 
   // The logo rules of docs/toolkits.md: a regular `.svg` file under 64 KB that starts as an SVG, with `xmlns` and a
