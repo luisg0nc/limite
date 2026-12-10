@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- limite: a beam held at a wall and bent by a load, in white on a tile of its red, dark where it is stressed. -->
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="#B93A1E"/>
+  <g transform="translate(11 11) scale(.656)">
+    <rect x="8" y="10" width="8" height="44" rx="2" fill="#FFFFFF"/>
+    <path d="M26 24c14 0 22 3 30 8v9c-9-5-17-8-30-8z" fill="#FFFFFF"/>
+    <rect x="16" y="24" width="10" height="9" fill="#3A1108"/>
+    <path d="M44 8h12l-6 11z" fill="#FFFFFF"/>
+  </g>
+</svg>
