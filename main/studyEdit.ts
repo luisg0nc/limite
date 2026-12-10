@@ -5,7 +5,7 @@
 // note and its layout. It is pure, and runs in the window (what the person stages) and in main (what is written) alike.
 
 import type { Vec3 } from '@molda/sdk'
-import { MESH_MM, MOST_ELEMENTS, readStudy, SAFETY, STUDY_FILE } from './study'
+import { MESH_MM, MOST_ELEMENTS, PATTERNS, readStudy, SAFETY, STUDY_FILE } from './study'
 import { wayWords } from './words'
 
 export type Step = string | number
@@ -54,7 +54,6 @@ export interface Staging {
 
 const AXES: Record<string, Vec3> = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
 const AXIS_NAMES = Object.keys(AXES)
-const PATTERNS = ['grid', 'lines', 'triangles', 'cubic', 'gyroid', 'honeycomb', 'concentric', 'other']
 /** Where a key the panel adds stands among the others, as limite writes a study. */
 const KEY_ORDER = ['format', 'part', 'of_build', 'body', 'fixed', 'loads', 'safety', 'mesh_mm', 'making', 'material', 'note']
 /** The keys the panel may add to a file that does not say them, each with the default the file then has. */
@@ -348,7 +347,7 @@ export function formOf(text: string): StudyForm {
     const { infill } = making
     if (isObject(infill)) {
       if (isNumber(infill.percent)) fields.push({ id: 'making.infill.percent', kind: 'number', label: 'Infill', unit: '%', value: infill.percent, at: 'making.infill.percent' })
-      if (typeof infill.pattern === 'string' && PATTERNS.includes(infill.pattern)) {
+      if (typeof infill.pattern === 'string' && (PATTERNS as readonly string[]).includes(infill.pattern)) {
         const options = PATTERNS.map((name) => ({ value: name, words: name }))
         fields.push({ id: 'making.infill.pattern', kind: 'choice', label: 'Pattern', options, value: infill.pattern, at: 'making.infill.pattern' })
       }

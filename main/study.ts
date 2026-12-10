@@ -21,7 +21,7 @@ const MOST_FORCE_N = 1e7
 const MOST_PRESSURE_MPA = 1000
 const NAME_CHARS = 40
 
-const PATTERNS = ['grid', 'lines', 'triangles', 'cubic', 'gyroid', 'honeycomb', 'concentric', 'other'] as const
+export const PATTERNS = ['grid', 'lines', 'triangles', 'cubic', 'gyroid', 'honeycomb', 'concentric', 'other'] as const
 export type Pattern = (typeof PATTERNS)[number]
 
 export interface Fixed {
