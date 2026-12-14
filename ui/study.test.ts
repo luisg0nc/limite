@@ -27,7 +27,7 @@ function rig(text = FILE) {
   /** How the next Apply is answered. */
   let answer: () => Promise<unknown> = async () => ({ sha256: sha(2) })
   const host = {
-    toolkit: { id: 'limite', version: '1.3.0' },
+    toolkit: { id: 'limite', version: '1.3.1' },
     call: (op: string, body: unknown) => {
       calls.push([op, structuredClone(body)])
       if (op === 'studySource') return Promise.resolve(structuredClone(file))
