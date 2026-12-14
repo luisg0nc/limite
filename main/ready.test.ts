@@ -183,6 +183,11 @@ describe('checkReady', () => {
       })
     })
 
+    it('keeps its own words for an image it could not ask about, which has no button, though a pull failed before', async () => {
+      const unasked: ReadinessCheck = { id: 'image', label: "MOLDA could not ask about the engine's image", ok: false, fix: 'Docker gave no answer about the image.' }
+      expect(await byId('image', { ...contained({ container: [docker, unasked] }), failed: 'manifest unknown' })).toStrictEqual(unasked)
+    })
+
     it('says in words that an engine does not start in its image, with nothing to make', async () => {
       expect(await byId('environment', contained({ ping: async () => Promise.reject(new Error('exec /opt/venv/bin/python: no such file')) }))).toStrictEqual({
         id: 'environment',
