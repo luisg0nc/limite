@@ -18,11 +18,9 @@ import { downOf, turnWatch } from './gravity'
 import { makingFor } from './making'
 import { type JobMaterial, materialFor } from './materials'
 import { type Carried, carried } from './refs'
-import { noOfBuild, partNamed, readStudy, SAFETY, STUDY_FILE, STUDY_MAX_BYTES, type Study } from './study'
+import { MOST_ELEMENTS, noOfBuild, partNamed, readStudy, SAFETY, STUDY_FILE, STUDY_MAX_BYTES, type Study } from './study'
 import { factorWords, figure } from './words'
 
-/** The most elements a study's mesh may have. */
-const MOST_ELEMENTS = 200_000
 /** What the engine has for a solve, within limite's own wait for it (`RUN_MS`). */
 const RUN_S = 540
 const MOST_THREADS = 8
@@ -45,7 +43,7 @@ const cancelled = (): BuildAnswer => ({ ok: false, verdict: 'The build was cance
 const said = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
 /** The text of the item's study.json, at most a byte more than is read of one; null for no such file. */
-async function studyText(item: ItemInfo): Promise<string | null> {
+export async function studyText(item: ItemInfo): Promise<string | null> {
   const path = join(item.dir, STUDY_FILE)
   try {
     // A pipe by that name would never end.

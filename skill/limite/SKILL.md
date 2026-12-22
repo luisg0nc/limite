@@ -103,6 +103,11 @@ It waits at most 120 s, so call it again to keep waiting.
 
 A failed build says what to try. The study's last good result stays on screen, marked stale.
 
+**The person's own changes.** In the study's Study panel the person may change, without asking you, each load's size, a
+force's way, `safety`, `mesh_mm` and the settings in the study's `making`. MOLDA writes the file for them. The next
+prompt then says `The person changed <study>/study.json in limite's panel`: read the file again before you change it,
+and keep their values unless they ask otherwise.
+
 **A turned part.** Gravity is solved along the way the part stood. Turning the part doesn't solve the study again, so a
 study with a gravity load then says `the part was turned since #4: build again`, and its checks read `Not checked`. Call
 `mcp__molda__limite_rebuild` with `study`, or turn the part back.

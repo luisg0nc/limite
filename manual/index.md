@@ -141,6 +141,31 @@ While the part has a build the study hasn't solved, they read "Not checked".
 you turn the part after solving a study with gravity, it offers "Build again", because gravity follows the way the part
 stands. A part that isn't placed in the project is solved with gravity along its own -z, with a warning.
 
+## Changing a study yourself
+
+The Study panel shows the values of `study.json` that you can change without asking Claude:
+
+- each load's size, in N for a force or MPa for a pressure, and which way a force pushes;
+- the safety factor;
+- the mesh size, in mm;
+- the print settings the study already gives: the face on the bed, the walls, the top and bottom and the infill.
+
+The part, and the faces that hold it and take the loads, stay as the file has them. The panel shows them as facts.
+
+Nothing changes until you press "Apply". The line above it says what will change, such as "bag 196 to 250 N; mesh 2 to
+1 mm". For a new mesh size it also says about how many elements the mesh will have, worked out from the last solve.
+"Reset" puts every value back as the file has it, and Enter in a field never applies. If a value is out of range, the
+field says why, in the words a failed build would use, and "Apply" stays off.
+
+"Apply" has MOLDA write `study.json` for you. Only the values you changed are written, and the rest of the file stays as
+it was. The study then builds again, and Claude's next prompt says that you changed the file.
+
+MOLDA refuses the change, and the panel says why, while Claude is working, while the study is solving (cancel the build
+first, or wait for it), or when the file has changed since the panel read it. The panel then shows the file as it is now
+and keeps your other changes. If Claude or an editor changes the file while you are in the panel, the values follow it.
+
+This needs MOLDA 1.3 or later. On an older MOLDA the panel only shows the values.
+
 ## When a study fails
 
 A failed build says what to try. The last good result stays on screen, marked stale.
@@ -151,7 +176,7 @@ model stops naming the tag. When it changes `of_build`, it rewrites every face n
 since an old number may point at a different face.
 
 If the mesh needs too many elements, the build says so before solving and gives a size that fits. The size is
-`mesh_mm`, from 0.2 to 50 mm, and 2 mm if you leave it out.
+`mesh_mm`, from 0.2 to 50 mm, and 2 mm if you leave it out. You can change it in the Study panel.
 
 ## Materials
 
